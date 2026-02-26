@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimin Sırası?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4CAF50;
+            --primary-light: #81C784;
+            --primary-dark: #388E3C;
+            --primary-soft: #E8F5E9;
+            --secondary: #A5D6A7;
+            --accent: #66BB6A;
+            --white: #FFFFFF;
+            --gray-light: #F5F5F5;
+            --gray: #9E9E9E;
+            --gray-dark: #616161;
+            --text: #2E7D32;
+            --text-dark: #1B5E20;
+            --shadow: rgba(76, 175, 80, 0.15);
+            --shadow-dark: rgba(0,0,0,0.1);
+            --danger: #EF5350;
+            --danger-light: #FFEBEE;
+            --warning: #FFA726;
+            --warning-light: #FFF3E0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 50%, #E0F2F1 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* ===== GİRİŞ EKRANI ===== */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 40px 32px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 8px 32px var(--shadow), 0 2px 8px var(--shadow-dark);
+            border: 1px solid rgba(76, 175, 80, 0.1);
+        }
+
+        .app-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .app-logo .logo-icon {
+            font-size: 56px;
+            display: block;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 4px 8px var(--shadow));
+        }
+
+        .app-logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .app-logo p {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .tab-switcher {
+            display: flex;
+            background: var(--primary-soft);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+        }
+
+        .tab-switcher button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-switcher button.active {
+            background: var(--white);
+            color: var(--primary-dark);
+            box-shadow: 0 2px 8px var(--shadow-dark);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gray-dark);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E8F5E9;
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--text-dark);
+            background: var(--gray-light);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-light);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.08);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            margin-top: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .error-msg {
+            background: var(--danger-light);
+            color: var(--danger);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 12px;
+            display: none;
+            border-left: 3px solid var(--danger);
+        }
+
+        /* ===== ANA UYGULAMA ===== */
+        #appScreen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left h2 {
+            color: var(--white);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .header-left span {
+            color: rgba(255,255,255,0.75);
+            font-size: 12px;
+            display: block;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-leave {
+            background: rgba(255,255,255,0.15);
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-leave:hover {
+            background: rgba(239, 83, 80, 0.7);
+            border-color: transparent;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            display: flex;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            z-index: 100;
+            border-top: 1px solid rgba(76, 175, 80, 0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            color: var(--gray);
+            font-size: 11px;
+            font-weight: 600;
+            gap: 4px;
+            position: relative;
+        }
+
+        .nav-item .nav-icon {
+            font-size: 22px;
+            transition: transform 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary-dark);
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.15);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 20px 16px 90px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ===== KART COMPONENT ===== */
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px var(--shadow), 0 1px 4px var(--shadow-dark);
+            border: 1px solid rgba(76, 175, 80, 0.08);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .icon {
+            font-size: 20px;
+        }
+
+        /* ===== GRUP SEKMESİ ===== */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .member-card {
+            background: var(--primary-soft);
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            position: relative;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .member-card.is-me {
+            border-color: var(--primary-light);
+            background: linear-gradient(135deg, #E8F5E9, #F1F8E9);
+        }
+
+        .member-card.is-founder {
+            border-color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        .member-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--white);
+            margin: 0 auto 8px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .member-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        .member-role {
+            font-size: 10px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .member-remove {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .member-card:hover .member-remove {
+            opacity: 1;
+        }
+
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+            box-shadow: 0 0 0 2px white, 0 0 0 3px var(--primary-light);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .group-info-bar {
+            background: var(--primary-soft);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            border: 1px solid rgba(76, 175, 80, 0.15);
+        }
+
+        .group-info-bar span {
+            font-size: 13px;
+            color: var(--gray-dark);
+        }
+
+        .group-info-bar strong {
+            color: var(--primary-dark);
+        }
+
+        .btn-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid rgba(239, 83, 80, 0.2);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+                .btn-secondary {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+        }
+
+        /* ===== ÖDEME SEKMESİ ===== */
+        .payment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .payment-item {
+            background: var(--primary-soft);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(76,175,80,0.1);
+            transition: all 0.2s;
+        }
+
+        .payment-item.latest {
+            background: linear-gradient(135deg, #E8F5E9, #F1F8E9);
+            border-color: var(--primary-light);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .payment-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .payment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .payment-info .payer-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .payment-info .payment-time {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .latest-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pay-btn-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .pay-btn {
+            padding: 14px 10px;
+            border-radius: 14px;
+            border: 2px solid var(--primary-light);
+            background: var(--white);
+            color: var(--primary-dark);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .pay-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76,175,80,0.3);
+        }
+
+        .pay-btn .pay-icon {
+            font-size: 24px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ===== ÇARK SEKMESİ ===== */
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        #wheelCanvas {
+            border-radius: 50%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15), 0 0 0 6px white, 0 0 0 8px var(--primary-light);
+        }
+
+        .spin-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+            letter-spacing: 0.5px;
+        }
+
+        .reset-btn {
+        background: var(--danger-light);
+        color: var(--danger);
+        border: 2px solid rgba(239, 83, 80, 0.2);
+        padding: 12px 36px;
+        border-radius: 50px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(239, 83, 80, 0.15);
+        }
+
+        .reset-btn:hover {
+        background: var(--danger);
+        color: white;
+        border-color: var(--danger);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(239, 83, 80, 0.3);
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(76,175,80,0.5);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .wheel-inputs {
+            width: 100%;
+        }
+
+        .wheel-inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .wheel-input-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-soft);
+            border-radius: 10px;
+            padding: 6px 10px;
+            border: 1px solid rgba(76,175,80,0.15);
+        }
+
+        .wheel-input-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .wheel-input-item input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: var(--text-dark);
+            outline: none;
+            font-weight: 500;
+            min-width: 0;
+        }
+
+        .wheel-input-item input::placeholder {
+            color: var(--gray);
+        }
+
+        .btn-add-input {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 2px dashed var(--primary-light);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-add-input:hover {
+            background: var(--secondary);
+            border-style: solid;
+        }
+
+        .wheel-result {
+            background: linear-gradient(135deg, var(--primary-soft), #F1F8E9);
+            border: 2px solid var(--primary-light);
+            border-radius: 16px;
+            padding: 16px 24px;
+            text-align: center;
+            width: 100%;
+            display: none;
+        }
+
+        .wheel-result.show {
+            display: block;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .wheel-result .result-label {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        .wheel-result .result-name {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .modal-cancel {
+            background: var(--gray-light);
+            color: var(--gray-dark);
+        }
+
+        .modal-confirm {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-confirm:hover {
+            background: #C62828;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--text-dark);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 380px) {
+            .members-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+            .pay-btn-group {
+                grid-template-columns: 1fr 1fr;
+            }
+            .wheel-wrapper {
+                width: 260px;
+                height: 260px;
+            }
+            #wheelCanvas {
+                width: 260px;
+                height: 260px;
+            }
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            margin-top: 4px;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(76,175,80,0.1);
+            margin: 16px 0;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== GİRİŞ EKRANI ===== -->
+<div id="loginScreen">
+    <div class="login-card">
+        <div class="app-logo">
+            <span class="logo-icon">🍽️</span>
+            <h1>Kimin Sırası?</h1>
+            <p>Ödeme rekabetine son ver!</p>
+        </div>
+
+        <div class="tab-switcher">
+            <button class="active" onclick="switchLoginTab('create')">Grup Oluştur</button>
+            <button onclick="switchLoginTab('join')">Gruba Katıl</button>
+            <button onclick="switchLoginTab('rejoin')">Geri Dön</button>
+        </div>
+
+        <!-- Grup Oluştur -->
+        <div id="createForm">
+            <div class="form-group">
+                <label>Adın</label>
+                <input type="text" id="createName" placeholder="Adını gir..." maxlength="20">
+            </div>
+            <div class="form-group">
+                <label>Grup Adı</label>
+                <input type="text" id="createGroupName" placeholder="Grup adı..." maxlength="30">
+            </div>
+            <div class="form-group">
+                <label>Grup Şifresi</label>
+                <input type="password" id="createPassword" placeholder="Şifre belirle..." maxlength="20">
+            </div>
+            <button class="btn-primary" onclick="createGroup()">
+                🚀 Grup Oluştur
+            </button>
+        </div>
+
+        <!-- Gruba Katıl -->
+        <div id="joinForm" style="display:none">
+            <div class="form-group">
+                <label>Adın</label>
+                <input type="text" id="joinName" placeholder="Adını gir..." maxlength="20">
+            </div>
+            <div class="form-group">
+                <label>Grup Adı</label>
+                <input type="text" id="joinGroupName" placeholder="Grup adını gir..." maxlength="30">
+            </div>
+                <div class="form-group">
+                <label>Grup Şifresi</label>
+                <input type="password" id="joinPassword" placeholder="Grup şifresini gir..." maxlength="20">
+            </div>
+            <button class="btn-primary" onclick="joinGroup()">
+                🔗 Gruba Katıl
+            </button>
+        </div>
+
+        <!-- Gruba Geri Dön -->
+        <div id="rejoinForm" style="display:none">
+        <div class="form-group">
+        <label>Adın</label>
+        <input type="text" id="rejoinName" placeholder="Gruptaki adını gir..." maxlength="20">
+        </div>
+        <div class="form-group">
+        <label>Grup Adı</label>
+        <input type="text" id="rejoinGroupName" placeholder="Grup adını gir..." maxlength="30">
+        </div>
+        <div class="form-group">
+        <label>Grup Şifresi</label>
+        <input type="password" id="rejoinPassword" placeholder="Grup şifresini gir..." maxlength="20">
+        </div>
+        <button class="btn-primary" onclick="rejoinGroup()">
+        🔄 Gruba Geri Dön
+        </button>
+        <div style="background:var(--primary-soft);border-radius:12px;padding:12px;margin-top:12px;border:1px solid rgba(76,175,80,0.2)">
+        <p style="font-size:12px;color:var(--gray-dark);line-height:1.6">
+            💡 <strong>Bu sekme ne işe yarar?</strong><br>
+            Daha önce grupta olan biri bağlantı kopması, 
+            tarayıcı verisi silinmesi veya farklı cihazdan 
+            giriş yapmak istediğinde kullanır. 
+            Gruptaki adın ve şifre ile tekrar bağlanırsın.
+        </p>
+    </div>
+</div>
+
+        <div class="error-msg" id="loginError"></div>
+    </div>
+</div>
+
+<!-- ===== ANA UYGULAMA ===== -->
+<div id="appScreen">
+    <div class="app-header">
+        <div class="header-left">
+            <h2 id="headerGroupName">Grup Adı</h2>
+            <span id="headerMemberCount">0 üye</span>
+        </div>
+        <div class="header-right">
+            <div class="user-badge" id="headerUserName">Ad</div>
+            <button class="btn-leave" onclick="showLeaveModal()">Çıkış</button>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- SEKME 1: GRUP -->
+        <div class="tab-content active" id="tab-group">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">👥</span> Grup Üyeleri
+                </div>
+                <div class="group-info-bar">
+                    <span>Grup: <strong id="groupNameDisplay">-</strong></span>
+                    <span id="memberCountDisplay">0/12 üye</span>
+                </div>
+                <div class="members-grid" id="membersGrid">
+                    <!-- JS ile doldurulacak -->
+                </div>
+                <div id="founderActions" style="display:none">
+                    <div class="divider"></div>
+                    <div class="section-label">⚙️ Kurucu İşlemleri</div>
+                    <button class="btn-danger" onclick="showDeleteGroupModal()">
+                        🗑️ Grubu Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEKME 2: ÖDEME -->
+        <div class="tab-content" id="tab-payment">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">💳</span> En son kim ödedi?
+                </div>
+                <div class="section-label">Ben ödedim!</div>
+                <div class="pay-btn-group" id="payBtnGroup">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">📋</span> Ödeme Geçmişi
+                </div>
+                <div class="payment-list" id="paymentList">
+                    <div class="empty-state">
+                        <span class="empty-icon">🧾</span>
+                        <p>Henüz ödeme kaydı yok</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEKME 3: ÇARK -->
+        <div class="tab-content" id="tab-wheel">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">🎡</span> Şans Çarkı
+                </div>
+                <div class="wheel-container">
+                    <div class="wheel-wrapper">
+                        <div class="wheel-pointer">▼</div>
+                        <canvas id="wheelCanvas" width="300" height="300"></canvas>
+                    </div>
+                    <div class="wheel-result" id="wheelResult">
+                        <div class="result-label">🎉 Seçilen kişi</div>
+                        <div class="result-name" id="wheelResultName">-</div>
+                    </div>
+                    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">
+                        🎰 Çarkı Çevir!
+                    </button>
+                    <button class="reset-btn" id="resetBtn" onclick="resetWheel()" style="display:none">
+                        🗑️ Çarkı Sıfırla
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">✏️</span> Çark İsimleri
+                    <span style="margin-left:auto;font-size:12px;color:var(--gray);font-weight:400" id="inputCountLabel">0/12</span>
+                </div>
+                <div class="wheel-inputs-grid" id="wheelInputsGrid">
+                    <!-- JS ile doldurulacak -->
+                </div>
+                <button class="btn-add-input" id="addInputBtn" onclick="addWheelInput()">
+                    ➕ İsim Ekle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('group', this)">
+            <span class="nav-icon">👥</span>
+            <span>Grup</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('payment', this)">
+            <span class="nav-icon">💳</span>
+            <span>Ödemeler</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('wheel', this)">
+            <span class="nav-icon">🎡</span>
+            <span>Çark</span>
+        </button>
+    </nav>
+</div>
+
+<!-- ÇIKIŞ MODAL -->
+<div class="modal-overlay" id="leaveModal">
+    <div class="modal">
+        <h3>Gruptan Ayrıl</h3>
+        <p>Gruptan ayrılmak istediğine emin misin? Tekrar katılmak için grup şifresine ihtiyacın olacak.</p>
+        <div class="modal-buttons">
+            <button class="modal-cancel" onclick="hideModal('leaveModal')">İptal</button>
+            <button class="modal-confirm" onclick="leaveGroup()">Ayrıl</button>
+        </div>
+    </div>
+</div>
+
+<!-- GRUP SİL MODAL -->
+<div class="modal-overlay" id="deleteGroupModal">
+    <div class="modal">
+        <h3>Grubu Sil</h3>
+        <p>Grubu silmek istediğine emin misin? Tüm ödeme geçmişi ve üyeler silinecek. Bu işlem geri alınamaz!</p>
+        <div class="modal-buttons">
+            <button class="modal-cancel" onclick="hideModal('deleteGroupModal')">İptal</button>
+            <button class="modal-confirm" onclick="deleteGroup()">Sil</button>
+        </div>
+    </div>
+</div>
+
+<!-- ÜYE AT MODAL -->
+<div class="modal-overlay" id="removeMemberModal">
+    <div class="modal">
+        <h3>Üyeyi Çıkar</h3>
+        <p id="removeMemberText">Bu üyeyi gruptan çıkarmak istediğine emin misin?</p>
+        <div class="modal-buttons">
+            <button class="modal-cancel" onclick="hideModal('removeMemberModal')">İptal</button>
+            <button class="modal-confirm" onclick="confirmRemoveMember()">Çıkar</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== FIREBASE ===== -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, get, push, onValue, remove, update, serverTimestamp }
+        from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // =============================================
+    // 🔥 BURAYA KENDİ FIREBASE CONFIG'İNİ GİR
+    // =============================================
+    const firebaseConfig = {
+    apiKey: "AIzaSyD5bETSJH1M8XRu0jz070Kh7-jA8LLdQ_E",
+    authDomain: "seres-paytrack.firebaseapp.com",
+    databaseURL: "https://seres-paytrack-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "seres-paytrack",
+    storageBucket: "seres-paytrack.firebasestorage.app",
+    messagingSenderId: "76866009536",
+    appId: "1:76866009536:web:8021ee0d5989c4e83bb025",
+    measurementId: "G-3JLXZBWXLD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // =============================================
+    // STATE
+    // =============================================
+    let currentUser = null;
+    let currentGroup = null;
+    let membersListener = null;
+    let paymentsListener = null;
+    let memberToRemove = null;
+
+    // =============================================
+    // YARDIMCI FONKSİYONLAR
+    // =============================================
+    function showToast(msg, duration = 2500) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('loginError');
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    function hideModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    function showModal(id) {
+        document.getElementById(id).classList.add('show');
+    }
+
+    function slugify(text) {
+        return text.trim().toLowerCase()
+            .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+            .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+            .replace(/[^a-z0-9]/g, '_');
+    }
+
+    function getInitials(name) {
+        return name.trim().charAt(0).toUpperCase();
+    }
+
+    function formatTime(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        const now = new Date();
+        const diff = now - d;
+        if (diff < 60000) return 'Az önce';
+        if (diff < 3600000) return `${Math.floor(diff / 60000)} dk önce`;
+        if (diff < 86400000) return `${Math.floor(diff / 3600000)} sa önce`;
+        return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function generateUserId() {
+        return 'u_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+    }
+
+    // =============================================
+    // LOCAL STORAGE - OTURUM YÖNETİMİ
+    // =============================================
+    function saveSession(groupId, groupName, userId, userName, isFounder) {
+        localStorage.setItem('kiminsirasi_session', JSON.stringify({
+            groupId, groupName, userId, userName, isFounder
+        }));
+    }
+
+    function loadSession() {
+        try {
+            const s = localStorage.getItem('kiminsirasi_session');
+            return s ? JSON.parse(s) : null;
+        } catch { return null; }
+    }
+
+    function clearSession() {
+        localStorage.removeItem('kiminsirasi_session');
+    }
+
+    // =============================================
+    // GİRİŞ SEKME GEÇİŞİ
+    // =============================================
+    window.switchLoginTab = function(tab) {
+    const btns = document.querySelectorAll('.tab-switcher button');
+    btns.forEach((b, i) => {
+        b.classList.toggle('active',
+            (tab === 'create' && i === 0) ||
+            (tab === 'join' && i === 1) ||
+            (tab === 'rejoin' && i === 2)
+        );
+    });
+    document.getElementById('createForm').style.display = tab === 'create' ? 'block' : 'none';
+    document.getElementById('joinForm').style.display = tab === 'join' ? 'block' : 'none';
+    document.getElementById('rejoinForm').style.display = tab === 'rejoin' ? 'block' : 'none';
+    document.getElementById('loginError').style.display = 'none';
+}
+    
+    // Gruba Geri Dön fonksiyonu
+    window.rejoinGroup = async function() {
+    const name = document.getElementById('rejoinName').value.trim();
+    const groupName = document.getElementById('rejoinGroupName').value.trim();
+    const password = document.getElementById('rejoinPassword').value.trim();
+
+    if (!name || !groupName || !password) return showError('Tüm alanları doldur!');
+
+    try {
+        // Grubu bul
+        const groupsRef = ref(db, 'groups');
+        const snap = await get(groupsRef);
+        if (!snap.exists()) return showError('Grup bulunamadı!');
+
+        let foundGroupId = null;
+        let foundGroup = null;
+
+        snap.forEach(child => {
+            const g = child.val();
+            if (g.name && g.name.toLowerCase() === groupName.toLowerCase()) {
+                foundGroupId = child.key;
+                foundGroup = g;
+            }
+        });
+
+        if (!foundGroupId) return showError('Grup bulunamadı!');
+        if (foundGroup.password !== password) return showError('Şifre yanlış!');
+
+        // Aynı isimde üye var mı kontrol et
+        const membersSnap = await get(ref(db, `groups/${foundGroupId}/members`));
+        let existingUserId = null;
+        let isFounder = false;
+
+        if (membersSnap.exists()) {
+            membersSnap.forEach(child => {
+                const m = child.val();
+                // İsim eşleşiyor mu?
+                if (m.name.toLowerCase() === name.toLowerCase()) {
+                    existingUserId = child.key;
+                    isFounder = m.isFounder || false;
+                }
+            });
+        }
+
+        if (existingUserId) {
+            // Mevcut üye kaydıyla giriş yap
+            await update(ref(db, `groups/${foundGroupId}/members/${existingUserId}`), {
+                online: true
+            });
+
+            saveSession(foundGroupId, foundGroup.name, existingUserId, name, isFounder);
+            currentUser = { id: existingUserId, name, isFounder };
+            currentGroup = { id: foundGroupId, name: foundGroup.name };
+            enterApp();
+            showToast('✅ Gruba geri döndün!');
+        } else {
+            // İsim grupta yok
+            showError('Bu isimde bir üye grupta bulunamadı! Adını doğru girdiğinden emin ol.');
+        }
+
+    } catch (e) {
+        showError('Bir hata oluştu: ' + e.message);
+    }
+}
+
+    // =============================================
+    // GRUP OLUŞTUR
+    // =============================================
+    window.createGroup = async function() {
+        const name = document.getElementById('createName').value.trim();
+        const groupName = document.getElementById('createGroupName').value.trim();
+        const password = document.getElementById('createPassword').value.trim();
+
+        if (!name || !groupName || !password) return showError('Tüm alanları doldur!');
+        if (name.length < 2) return showError('İsim en az 2 karakter olmalı!');
+        if (password.length < 3) return showError('Şifre en az 3 karakter olmalı!');
+
+        const groupId = slugify(groupName) + '_' + Math.random().toString(36).substr(2, 5);
+        const userId = generateUserId();
+
+        try {
+            const groupRef = ref(db, `groups/${groupId}`);
+            await set(groupRef, {
+                name: groupName,
+                password: password,
+                founderId: userId,
+                createdAt: Date.now()
+            });
+
+            const memberRef = ref(db, `groups/${groupId}/members/${userId}`);
+            await set(memberRef, {
+                name: name,
+                joinedAt: Date.now(),
+                isFounder: true,
+                online: true
+            });
+
+            saveSession(groupId, groupName, userId, name, true);
+            currentUser = { id: userId, name, isFounder: true };
+            currentGroup = { id: groupId, name: groupName };
+            enterApp();
+        } catch (e) {
+            showError('Bir hata oluştu: ' + e.message);
+        }
+    }
+
+    // =============================================
+    // GRUBA KATIL
+    // =============================================
+    
+     window.joinGroup = async function() {
+    const name = document.getElementById('joinName').value.trim();
+    const groupName = document.getElementById('joinGroupName').value.trim();
+    const password = document.getElementById('joinPassword').value.trim();
+
+    if (!name || !groupName || !password) return showError('Tüm alanları doldur!');
+
+    try {
+        // Grubu bul
+        const groupsRef = ref(db, 'groups');
+        const snap = await get(groupsRef);
+        if (!snap.exists()) return showError('Grup bulunamadı!');
+
+        let foundGroupId = null;
+        let foundGroup = null;
+
+        snap.forEach(child => {
+            const g = child.val();
+            if (g.name && g.name.toLowerCase() === groupName.toLowerCase()) {
+                foundGroupId = child.key;
+                foundGroup = g;
+            }
+        });
+
+        if (!foundGroupId) return showError('Grup bulunamadı!');
+        if (foundGroup.password !== password) return showError('Şifre yanlış!');
+
+        // Üye sayısı kontrolü
+        const membersSnap = await get(ref(db, `groups/${foundGroupId}/members`));
+        const memberCount = membersSnap.exists() ? Object.keys(membersSnap.val()).length : 0;
+        if (memberCount >= 12) return showError('Grup dolu! (Max 12 kişi)');
+
+        // Aynı isimde üye var mı kontrol et
+        if (membersSnap.exists()) {
+            let nameExists = false;
+            membersSnap.forEach(child => {
+                if (child.val().name.toLowerCase() === name.toLowerCase()) {
+                    nameExists = true;
+                }
+            });
+            if (nameExists) return showError('Bu isim zaten grupta kullanılıyor!');
+        }
+
+        const userId = generateUserId();
+
+        const memberRef = ref(db, `groups/${foundGroupId}/members/${userId}`);
+        await set(memberRef, {
+            name: name,
+            joinedAt: Date.now(),
+            isFounder: false,
+            online: true
+        });
+
+        saveSession(foundGroupId, foundGroup.name, userId, name, false);
+        currentUser = { id: userId, name, isFounder: false };
+        currentGroup = { id: foundGroupId, name: foundGroup.name };
+        enterApp();
+        showToast('✅ Gruba katıldın!');
+
+    } catch (e) {
+        showError('Bir hata oluştu: ' + e.message);
+    }
+}
+
+    // =============================================
+    // UYGULAMAYA GİR
+    // =============================================
+    function enterApp() {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'flex';
+        document.getElementById('headerGroupName').textContent = currentGroup.name;
+        document.getElementById('headerUserName').textContent = currentUser.name;
+        document.getElementById('groupNameDisplay').textContent = currentGroup.name;
+
+        // Kurucu işlemleri göster/gizle
+        document.getElementById('founderActions').style.display =
+            currentUser.isFounder ? 'block' : 'none';
+
+        // Online durumu güncelle
+        setOnlineStatus(true);
+
+        // Dinleyicileri başlat
+        startMembersListener();
+        startPaymentsListener();
+
+        // Sayfa kapanınca offline yap
+        window.addEventListener('beforeunload', () => setOnlineStatus(false));
+    }
+
+    // =============================================
+    // ONLINE DURUM
+    // =============================================
+    async function setOnlineStatus(status) {
+        if (!currentUser || !currentGroup) return;
+        try {
+            await update(ref(db, `groups/${currentGroup.id}/members/${currentUser.id}`), {
+                online: status
+            });
+        } catch (e) { console.log(e); }
+    }
+
+    // =============================================
+    // ÜYELER DİNLEYİCİSİ
+    // =============================================
+    function startMembersListener() {
+        if (membersListener) membersListener();
+        const membersRef = ref(db, `groups/${currentGroup.id}/members`);
+        membersListener = onValue(membersRef, (snap) => {
+            if (!snap.exists()) {
+                // Grup silindi, çıkış yap
+                clearSession();
+                location.reload();
+                return;
+            }
+            const members = snap.val();
+            renderMembers(members);
+            renderPayButtons(members);
+        });
+    }
+
+    // =============================================
+    // ÜYELERİ RENDER ET
+    // =============================================
+    function renderMembers(members) {
+        const grid = document.getElementById('membersGrid');
+        const count = Object.keys(members).length;
+        document.getElementById('memberCountDisplay').textContent = `${count}/12 üye`;
+        document.getElementById('headerMemberCount').textContent = `${count} üye`;
+
+        grid.innerHTML = '';
+        Object.entries(members).forEach(([uid, member]) => {
+            const isMe = uid === currentUser.id;
+            const isFounder = member.isFounder;
+            const card = document.createElement('div');
+            card.className = `member-card ${isMe ? 'is-me' : ''} ${isFounder ? 'is-founder' : ''}`;
+
+            const canRemove = currentUser.isFounder && !isMe && !isFounder;
+
+            card.innerHTML = `
+                ${canRemove ? `<button class="member-remove" onclick="window.removeMember('${uid}', '${member.name}')">✕</button>` : ''}
+                <div class="member-avatar">${getInitials(member.name)}</div>
+                <div class="member-name">
+                    ${member.online ? '<span class="online-dot"></span>' : ''}${member.name}
+                </div>
+                <div class="member-role">
+                    ${isFounder ? '👑 Kurucu' : isMe ? '👤 Sen' : '👤 Üye'}
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // =============================================
+    // ÖDEME BUTONLARINI RENDER ET
+    // =============================================
+    function renderPayButtons(members) {
+        const group = document.getElementById('payBtnGroup');
+        group.innerHTML = '';
+        Object.entries(members).forEach(([uid, member]) => {
+            const isMe = uid === currentUser.id;
+            const btn = document.createElement('button');
+            btn.className = 'pay-btn';
+            btn.innerHTML = `
+                <span class="pay-icon">${isMe ? '🖐️' : '👤'}</span>
+                <span>${isMe ? 'Ben ödedim!' : member.name + ' ödedi'}</span>
+            `;
+            btn.onclick = () => recordPayment(uid, member.name);
+            group.appendChild(btn);
+        });
+    }
+
+    // =============================================
+    // ÖDEME KAYDET
+    // =============================================
+    async function recordPayment(payerId, payerName) {
+        try {
+            const paymentsRef = ref(db, `groups/${currentGroup.id}/payments`);
+            await push(paymentsRef, {
+                payerId,
+                payerName,
+                timestamp: Date.now(),
+                recordedBy: currentUser.name
+            });
+            showToast(`✅ ${payerName} ödedi olarak kaydedildi!`);
+        } catch (e) {
+            showToast('❌ Hata: ' + e.message);
+        }
+    }
+
+    // =============================================
+    // ÖDEMELER DİNLEYİCİSİ
+    // =============================================
+    function startPaymentsListener() {
+        if (paymentsListener) paymentsListener();
+        const paymentsRef = ref(db, `groups/${currentGroup.id}/payments`);
+        paymentsListener = onValue(paymentsRef, (snap) => {
+            if (!snap.exists()) {
+                renderPayments([]);
+                return;
+            }
+            const payments = [];
+            snap.forEach(child => {
+                payments.push({ id: child.key, ...child.val() });
+            });
+            // En yeniden eskiye sırala
+            payments.sort((a, b) => b.timestamp - a.timestamp);
+            // Son 10 taneyi al
+            renderPayments(payments.slice(0, 10));
+        });
+    }
+
+    // =============================================
+    // ÖDEMELERİ RENDER ET
+    // =============================================
+    function renderPayments(payments) {
+        const list = document.getElementById('paymentList');
+        if (payments.length === 0) {
+            list.innerHTML = `
+                <div class="empty-state">
+                    <span class="empty-icon">🧾</span>
+                    <p>Henüz ödeme kaydı yok</p>
+                </div>`;
+            return;
+        }
+
+        list.innerHTML = '';
+        payments.forEach((p, index) => {
+            const item = document.createElement('div');
+            item.className = `payment-item ${index === 0 ? 'latest' : ''}`;
+            item.innerHTML = `
+                <div class="payment-item-left">
+                    <div class="payment-avatar">${getInitials(p.payerName)}</div>
+                    <div class="payment-info">
+                        <div class="payer-name">${p.payerName}</div>
+                        <div class="payment-time">🕐 ${formatTime(p.timestamp)}</div>
+                    </div>
+                </div>
+                ${index === 0 ? '<span class="latest-badge">Son Ödeme</span>' : ''}
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    // =============================================
+    // ÜYE ÇIKAR
+    // =============================================
+    window.removeMember = function(uid, name) {
+        memberToRemove = { uid, name };
+        document.getElementById('removeMemberText').textContent =
+            `"${name}" adlı üyeyi gruptan çıkarmak istediğine emin misin?`;
+        showModal('removeMemberModal');
+    }
+
+    window.confirmRemoveMember = async function() {
+        if (!memberToRemove) return;
+        try {
+            await remove(ref(db, `groups/${currentGroup.id}/members/${memberToRemove.uid}`));
+            showToast(`🚫 ${memberToRemove.name} gruptan çıkarıldı`);
+            hideModal('removeMemberModal');
+            memberToRemove = null;
+        } catch (e) {
+            showToast('❌ Hata: ' + e.message);
+        }
+    }
+
+    // =============================================
+    // GRUPTAN AYRIL
+    // =============================================
+    window.showLeaveModal = function() { showModal('leaveModal'); }
+
+    window.leaveGroup = async function() {
+        try {
+            await remove(ref(db, `groups/${currentGroup.id}/members/${currentUser.id}`));
+            clearSession();
+            hideModal('leaveModal');
+            location.reload();
+        } catch (e) {
+            showToast('❌ Hata: ' + e.message);
+        }
+    }
+
+    // =============================================
+    // GRUBU SİL (Sadece Kurucu)
+    // =============================================
+    window.showDeleteGroupModal = function() { showModal('deleteGroupModal'); }
+
+    window.deleteGroup = async function() {
+        try {
+            await remove(ref(db, `groups/${currentGroup.id}`));
+            clearSession();
+            hideModal('deleteGroupModal');
+            location.reload();
+        } catch (e) {
+            showToast('❌ Hata: ' + e.message);
+        }
+    }
+
+    // =============================================
+    // MODAL & TAB YARDIMCILARI
+    // =============================================
+    window.hideModal = hideModal;
+
+    window.switchTab = function(tabName, el) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        el.classList.add('active');
+    }
+
+    // =============================================
+    // OTURUM KONTROLÜ - SAYFA AÇILIŞI
+    // =============================================
+    async function checkSession() {
+        const session = loadSession();
+        if (!session) return;
+
+        try {
+            const memberSnap = await get(
+                ref(db, `groups/${session.groupId}/members/${session.userId}`)
+            );
+            // Üye hala grupta mı?
+            if (!memberSnap.exists()) {
+                clearSession();
+                return;
+            }
+            // Grup hala var mı?
+            const groupSnap = await get(ref(db, `groups/${session.groupId}`));
+            if (!groupSnap.exists()) {
+                clearSession();
+                return;
+            }
+
+            currentUser = {
+                id: session.userId,
+                name: session.userName,
+                isFounder: session.isFounder
+            };
+            currentGroup = {
+                id: session.groupId,
+                name: session.groupName
+            };
+            enterApp();
+        } catch (e) {
+            console.log('Oturum kontrolü hatası:', e);
+        }
+    }
+
+    // =============================================
+    // ÇARK - CANVAS
+    // =============================================
+    const WHEEL_COLORS = [
+        '#4CAF50','#66BB6A','#81C784','#A5D6A7',
+        '#388E3C','#2E7D32','#43A047','#1B5E20',
+        '#00C853','#69F0AE','#B9F6CA','#33691E'
+    ];
+
+    let wheelItems = [''];
+    let isSpinning = false;
+    let currentAngle = 0;
+
+    window.addWheelInput = function() {
+        if (wheelItems.length >= 12) {
+            showToast('⚠️ Maksimum 12 isim eklenebilir!');
+            return;
+        }
+        wheelItems.push('');
+        renderWheelInputs();
+        drawWheel();
+    }
+
+    function renderWheelInputs() {
+        const grid = document.getElementById('wheelInputsGrid');
+        const countLabel = document.getElementById('inputCountLabel');
+        const addBtn = document.getElementById('addInputBtn');
+
+        countLabel.textContent = `${wheelItems.length}/12`;
+        addBtn.style.display = wheelItems.length >= 12 ? 'none' : 'flex';
+
+        grid.innerHTML = '';
+        wheelItems.forEach((val, i) => {
+            const item = document.createElement('div');
+            item.className = 'wheel-input-item';
+            item.innerHTML = `
+                <div class="wheel-input-num">${i + 1}</div>
+                <input
+                    type="text"
+                    placeholder="İsim ${i + 1}..."
+                    value="${val}"
+                    maxlength="15"
+                    oninput="window.updateWheelItem(${i}, this.value)"
+                />
+                ${wheelItems.length > 1 ?
+                    `<button onclick="window.removeWheelItem(${i})"
+                        style="background:none;border:none;cursor:pointer;color:var(--gray);font-size:16px;padding:2px">✕</button>`
+                    : ''}
+            `;
+            grid.appendChild(item);
+        });
+    }
+
+    window.updateWheelItem = function(index, value) {
+        wheelItems[index] = value;
+        drawWheel();
+    }
+
+    window.removeWheelItem = function(index) {
+        wheelItems.splice(index, 1);
+        renderWheelInputs();
+        drawWheel();
+    }
+
+    function getValidWheelItems() {
+        return wheelItems.filter(i => i.trim() !== '');
+    }
+
+    function drawWheel(highlightIndex = -1) {
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const items = getValidWheelItems();
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = cx - 4;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (items.length === 0) {
+            ctx.fillStyle = '#E8F5E9';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#9E9E9E';
+            ctx.font = 'bold 14px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('İsim ekle!', cx, cy);
+            return;
+        }
+
+        const slice = (Math.PI * 2) / items.length;
+
+        items.forEach((item, i) => {
+            const startAngle = currentAngle + i * slice;
+            const endAngle = startAngle + slice;
+
+            // Dilim
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = highlightIndex === i
+                ? '#FFD54F'
+                : WHEEL_COLORS[i % WHEEL_COLORS.length];
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            // Yazı
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(startAngle + slice / 2);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${items.length > 8 ? '11' : '13'}px Segoe UI`;
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 3;
+            ctx.fillText(item.length > 10 ? item.substring(0, 9) + '…' : item, r - 10, 5);
+            ctx.restore();
+        });
+
+        // Merkez daire
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.fillStyle = 'white';
+        ctx.fill();
+        ctx.strokeStyle = '#E8F5E9';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Merkez ikon
+        ctx.fillStyle = '#388E3C';
+        ctx.font = 'bold 14px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎯', cx, cy);
+    }
+
+    // =============================================
+    // ÇARKI ÇEVİR
+    // =============================================
+    window.spinWheel = function() {
+        const items = getValidWheelItems();
+        if (items.length < 2) {
+            showToast('⚠️ En az 2 isim gir!');
+            return;
+        }
+        if (isSpinning) return;
+    window.resetWheel = function() {
+    // Çark verilerini sıfırla
+    wheelItems = [''];
+    currentAngle = 0;
+    isSpinning = false;
+
+    // Sonuç yazısını gizle
+    const resultDiv = document.getElementById('wheelResult');
+    resultDiv.classList.remove('show');
+
+    // Sıfırla butonunu gizle
+    document.getElementById('resetBtn').style.display = 'none';
+
+    // Çevir butonunu sıfırla
+    const spinBtn = document.getElementById('spinBtn');
+    spinBtn.disabled = false;
+    spinBtn.innerHTML = '🎰 Çarkı Çevir!';
+
+    // Input listesini güncelle
+    renderWheelInputs();
+
+    // Çarkı yeniden çiz
+    drawWheel();
+
+    showToast('🗑️ Çark sıfırlandı!');
+    }
+        isSpinning = true;
+        const spinBtn = document.getElementById('spinBtn');
+        spinBtn.disabled = true;
+        spinBtn.innerHTML = '<span class="loading-spinner"></span> Dönüyor...';
+
+        const resultDiv = document.getElementById('wheelResult');
+        resultDiv.classList.remove('show');
+
+        // Rastgele açı hesapla
+        const extraSpins = (Math.floor(Math.random() * 5) + 8) * Math.PI * 2;
+        const randomAngle = Math.random() * Math.PI * 2;
+        const totalRotation = extraSpins + randomAngle;
+        const duration = 4000;
+        const startTime = performance.now();
+        const startAngle = currentAngle;
+
+        function easeOut(t) {
+            return 1 - Math.pow(1 - t, 4);
+        }
+
+        function animate(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = easeOut(progress);
+
+            currentAngle = startAngle + totalRotation * eased;
+            drawWheel();
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                // Sonucu hesapla
+                currentAngle = currentAngle % (Math.PI * 2);
+                const slice = (Math.PI * 2) / items.length;
+
+                // Ok yukarıda (Math.PI * 1.5 = -90 derece = saat 12)
+                // Hangi dilim okun altında?
+                const pointerAngle = (Math.PI * 1.5 - currentAngle + Math.PI * 2) % (Math.PI * 2);
+                const winnerIndex = Math.floor(pointerAngle / slice) % items.length;
+
+                drawWheel(winnerIndex);
+
+                // Sonucu göster
+                setTimeout(() => {
+                    document.getElementById('wheelResultName').textContent =
+                        '🎉 ' + items[winnerIndex] + '!';
+                    resultDiv.classList.add('show');
+                    showToast(`🎰 ${items[winnerIndex]} seçildi!`, 3000);
+
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    spinBtn.innerHTML = '🎰 Tekrar Çevir!';
+                    document.getElementById('resetBtn').style.display = 'block';
+                }, 300);
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    // =============================================
+    // UYGULAMA BAŞLAT
+    // =============================================
+    renderWheelInputs();
+    drawWheel();
+    checkSession();
+
+</script>
+</body>
+</html>
+           
+            
+            
+        
